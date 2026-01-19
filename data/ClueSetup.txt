@@ -1,0 +1,27 @@
+//Rooms and room cards
+Room, Tranquility Terrace, T
+Room, Serenity Suite, S
+Room, Whispering Woods Chamber, H
+Room, Aurora Lounge, A
+Room, Celestial Haven, C
+Room, Enchanted Garden Retreat, G
+Room, Moonlight Manor, M
+Room, Radiant Retreat, R
+Room, Velvet Oasis, V
+Room, Emerald Emporium, E
+// other spaces on the board
+Space, Unused, X
+Space, Walkway, W
+//Players
+Player, Colonel Mustard, (220,200,0), (0,16)
+Player, Professor Plum, (204,0,204), (4,0)
+Player, Miss Scarlet, (255,17,17), (14,0)
+Player, Mrs. Peacock, (100,100,255), (25,4)
+Player, Mr. Green, (0,153,0), (25,19)
+Player, Dr. Orchid, (255,0,127), (16,25)
+//Weapons
+Weapon, Spoon
+Weapon, Knife
+Weapon, Shoe
+Weapon, Bat
+Weapon, Gun

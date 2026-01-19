@@ -1,0 +1,2 @@
+Make sure to have both the data and src folder in the same directory then run ClueGame.java to play the game.
+The files in the data folder can be changed to adjust game information, like player and room names.
