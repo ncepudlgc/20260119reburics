@@ -21,6 +21,7 @@ public abstract class Player {
 	private String name;
 	private Color color;
 	protected int row, col;
+	protected double drawRow, drawCol;
 	private ArrayList<Card> cards;
 	private Set<Card> seenCards, inHand;
 	private Random rand;
@@ -30,6 +31,8 @@ public abstract class Player {
 		this.color = color;
 		this.row = row;
 		this.col = col;
+		this.drawRow = row;
+		this.drawCol = col;
 		cards = new ArrayList<Card>();
 		rand = new Random(System.nanoTime());
 		seenCards = new HashSet<Card>();
@@ -145,6 +148,19 @@ public abstract class Player {
 	
 	public int getCol() {
 		return col;
+	}
+
+	public double getDrawRow() {
+		return drawRow;
+	}
+
+	public double getDrawCol() {
+		return drawCol;
+	}
+
+	public void setDrawLocation(double row, double col) {
+		this.drawRow = row;
+		this.drawCol = col;
 	}
 	
 	public ArrayList<Card> getCards(){
