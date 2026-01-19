@@ -17,6 +17,8 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.TreeMap;
@@ -28,20 +30,56 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 import clueGame.Card.CardType;;
 
 public class BoardPanel extends JPanel{
 	private Board board;
 	private Dimension boardSize;
+	private Timer animationTimer;
+	
 	public BoardPanel() {
 		board = Board.getInstance();
 		setBackground(Color.black);
 		addMouseListener(new BoardMouseListener(this));
+		
+		animationTimer = new Timer(30, new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				boolean moving = false;
+				for (int i = 0; i < board.getNumPlayers(); i++) {
+					Player p = board.getPlayer(i);
+					double targetRow = p.getRow();
+					double targetCol = p.getCol();
+					double drawRow = p.getDrawRow();
+					double drawCol = p.getDrawCol();
+					
+					double diffRow = targetRow - drawRow;
+					double diffCol = targetCol - drawCol;
+					
+					if (Math.abs(diffRow) > 0.01 || Math.abs(diffCol) > 0.01) {
+						// Move 20% of the way each 30ms. 
+						// (1-0.2)^N = 0.01 => 0.8^N = 0.01 => N * log(0.8) = log(0.01) => N = -4.6 / -0.223 = 20.6 steps
+						// 20 steps * 30ms = 600ms. 
+						// Let's use 0.25 to be faster (~500ms)
+						double step = 0.25;
+						p.setDrawLocation(drawRow + diffRow * step, drawCol + diffCol * step);
+						moving = true;
+					} else {
+						p.setDrawLocation(targetRow, targetCol);
+					}
+				}
+				if (moving) {
+					repaint();
+				}
+			}
+		});
+		animationTimer.start();
 	}
 	
 	public void redraw() {
-		paintComponent(this.getGraphics());
+		repaint();
 	}
 	
 	@Override
@@ -67,7 +105,7 @@ public class BoardPanel extends JPanel{
 				numPlayersOnTile = playerLocations.get(b) + 1; // one more player is on the tile
 			}
 			playerLocations.put(b,numPlayersOnTile);
-			Dimension[] d = getLocation(boardSize,p.row,p.col);
+			Dimension[] d = getLocation(boardSize,p.getDrawRow(),p.getDrawCol());
 			int offset = (numPlayersOnTile-1)*d[1].width/3; // we must subtract 1 because there is always at least 1 player on a tile
 			g.setColor(p.getColor());
 			g.fillOval(d[0].width+offset,d[0].height,d[1].width,d[1].height);
@@ -181,12 +219,12 @@ public class BoardPanel extends JPanel{
 	/*
 	 * Gets the location and size of the board to help with drawing functions
 	 */
-	public Dimension[] getLocation(Dimension boardSize, int col, int row) {
+	public Dimension[] getLocation(Dimension boardSize, double col, double row) {
 		Dimension[] arr = new Dimension[2];
-		double x1 = this.getWidth() * ((double)row)/boardSize.getHeight();
-		double y1 = this.getHeight() * ((double)col)/boardSize.getWidth();
-		double x2 = this.getWidth() * ((double)row+1.0)/boardSize.getHeight();
-		double y2 = this.getHeight() * ((double)col+1.0)/boardSize.getWidth();
+		double x1 = this.getWidth() * (row)/boardSize.getHeight();
+		double y1 = this.getHeight() * (col)/boardSize.getWidth();
+		double x2 = this.getWidth() * (row+1.0)/boardSize.getHeight();
+		double y2 = this.getHeight() * (col+1.0)/boardSize.getWidth();
 		double width = x2-x1+1;
 		double height = y2-y1+1;
 		arr[0] = new Dimension((int)x1,(int)y1);
